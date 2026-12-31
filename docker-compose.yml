@@ -1,0 +1,29 @@
+services:
+  ml-water:
+    image: ml-water:1.0.0
+    build: .
+    container_name: ml-water
+    restart: unless-stopped
+    environment:
+      MYSQL_URL: ${MYSQL_URL}
+      MYSQL_USERNAME: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      RUN_AT_UTC: ${RUN_AT_UTC:-11:30}
+      WEATHER_POINTS_PER_CELL: ${WEATHER_POINTS_PER_CELL:-4}
+      RUST_LOG: ${RUST_LOG:-info}
+    volumes:
+      - ${MODELS_HOST_DIR}:/data/models:ro
+      - ${BASIN_HOST_DIR}:/data/basin:ro
+      - state:/app/state
+    ports:
+      - "127.0.0.1:8096:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  state:
